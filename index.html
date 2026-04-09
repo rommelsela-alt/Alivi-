@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alivy MAX PRO</title>
+
+<style>
+body{
+font-family:'Segoe UI';
+margin:0;
+background:linear-gradient(135deg,#1e3c72,#2a5298);
+color:white;
+text-align:center;
+transition:0.5s;
+}
+
+.back{
+position:fixed;
+top:10px;
+left:10px;
+background:#FF9800;
+padding:10px;
+border-radius:10px;
+cursor:pointer;
+z-index:1000;
+}
+
+.pantalla{
+display:none;
+opacity:0;
+transform:translateY(20px);
+transition:0.4s;
+}
+
+.activa{
+display:block;
+opacity:1;
+transform:translateY(0);
+}
+
+.card{
+background:rgba(255,255,255,0.15);
+margin:10px;
+padding:15px;
+border-radius:20px;
+box-shadow:0 5px 15px rgba(0,0,0,0.2);
+}
+
+.card:active{transform:scale(0.95);}
+
+.dolorBtn{
+display:block;
+margin:8px;
+padding:12px;
+border-radius:12px;
+background:rgba(255,255,255,0.2);
+cursor:pointer;
+}
+
+.dolorBtn.active{background:#FF9800;}
+
+iframe{
+width:100%;
+height:200px;
+border-radius:10px;
+}
+
+#barra{width:80%;height:10px;background:#ccc;margin:auto;}
+#progreso{height:100%;width:0%;background:lime;}
+</style>
+</head>
+
+<body>
+
+<div class="back" onclick="volver()">⬅️</div>
+
+<h2>🩺 Alivy MAX PRO</h2>
+
+<div id="avatar">🧍</div>
+
+<div>
+⭐ <span id="puntos">0</span> |
+🏆 Nivel <span id="nivel">1</span>
+</div>
+
+<div id="barra"><div id="progreso"></div></div>
+
+<!-- MENU -->
+<div id="menu" class="pantalla activa">
+<div class="card" onclick="mostrar('zonas')">🧠 Seleccionar zona</div>
+<div class="card" onclick="mostrar('historial')">📊 Historial</div>
+</div>
+
+<!-- ZONAS -->
+<div id="zonas" class="pantalla">
+<h3>Zonas del cuerpo</h3>
+
+<div class="card" onclick="selectZona('cabeza')">Cabeza</div>
+<div class="card" onclick="selectZona('cuello')">Cuello</div>
+<div class="card" onclick="selectZona('trapecio')">Trapecio</div>
+<div class="card" onclick="selectZona('hombro')">Hombro</div>
+<div class="card" onclick="selectZona('brazo')">Brazo</div>
+<div class="card" onclick="selectZona('codo')">Codo</div>
+<div class="card" onclick="selectZona('muneca')">Muñeca</div>
+<div class="card" onclick="selectZona('mano')">Mano</div>
+
+<div class="card" onclick="selectZona('espaldaAlta')">Espalda alta</div>
+<div class="card" onclick="selectZona('espaldaMedia')">Espalda media</div>
+<div class="card" onclick="selectZona('espaldaBaja')">Espalda baja</div>
+<div class="card" onclick="selectZona('columna')">Columna</div>
+
+<div class="card" onclick="selectZona('cadera')">Cadera</div>
+<div class="card" onclick="selectZona('gluteo')">Glúteo</div>
+<div class="card" onclick="selectZona('muslo')">Muslo</div>
+<div class="card" onclick="selectZona('rodilla')">Rodilla</div>
+<div class="card" onclick="selectZona('pantorrilla')">Pantorrilla</div>
+<div class="card" onclick="selectZona('tobillo')">Tobillo</div>
+<div class="card" onclick="selectZona('pie')">Pie</div>
+
+</div>
+
+<!-- IA -->
+<div id="ia" class="pantalla">
+
+<h3 id="zonaTitulo"></h3>
+
+<h4>🧠 ¿Cómo te sientes después?</h4>
+<div id="dolorBox"></div>
+
+<div id="infoZona"></div>
+<div id="resultado"></div>
+
+<button onclick="analizar()">🤖 Analizar</button>
+
+</div>
+
+<!-- HISTORIAL -->
+<div id="historial" class="pantalla">
+<h3>Historial</h3>
+<div id="lista"></div>
+</div>
+
+<script>
+
+// DATOS COMPLETOS
+const data={
+cabeza:{t:"Estrés o tensión.",h:"Relájate.",e:["Respiración"],v:"https://www.youtube.com/embed/odADwWzHR24"},
+cuello:{t:"Mala postura.",h:"Alinea cabeza.",e:["Estiramiento cervical"],v:"https://www.youtube.com/embed/2NOsE-VPpkE"},
+trapecio:{t:"Tensión muscular.",h:"Relaja hombros.",e:["Estiramiento trapecio"],v:"https://www.youtube.com/embed/BH2AKz8kYx8"},
+hombro:{t:"Sobrecarga.",h:"Evita repetición.",e:["Rotaciones"],v:"https://www.youtube.com/embed/BH2AKz8kYx8"},
+brazo:{t:"Fatiga muscular.",h:"Descanso.",e:["Movilidad"],v:"https://www.youtube.com/embed/BH2AKz8kYx8"},
+codo:{t:"Uso excesivo.",h:"Reduce carga.",e:["Flexión"],v:"https://www.youtube.com/embed/BH2AKz8kYx8"},
+muneca:{t:"Uso celular.",h:"Pausas.",e:["Movilidad"],v:"https://www.youtube.com/embed/BH2AKz8kYx8"},
+mano:{t:"Fatiga.",h:"Relaja.",e:["Apertura"],v:"https://www.youtube.com/embed/BH2AKz8kYx8"},
+
+espaldaAlta:{t:"Postura encorvada.",h:"Corrige postura.",e:["Retracción"],v:"https://www.youtube.com/embed/wB6z2p6FJ6U"},
+espaldaMedia:{t:"Rigidez.",h:"Movilidad.",e:["Rotaciones"],v:"https://www.youtube.com/embed/wB6z2p6FJ6U"},
+espaldaBaja:{t:"Dolor lumbar.",h:"Activa core.",e:["Gato-camello"],v:"https://www.youtube.com/embed/wB6z2p6FJ6U"},
+columna:{t:"Sobrecarga.",h:"Postura neutra.",e:["Movilidad"],v:"https://www.youtube.com/embed/wB6z2p6FJ6U"},
+
+cadera:{t:"Sedentarismo.",h:"Actívate.",e:["Puente"],v:"https://www.youtube.com/embed/wB6z2p6FJ6U"},
+gluteo:{t:"Debilidad.",h:"Fortalece.",e:["Puente"],v:"https://www.youtube.com/embed/wB6z2p6FJ6U"},
+muslo:{t:"Sobrecarga.",h:"Descansa.",e:["Estiramiento"],v:"https://www.youtube.com/embed/2pLT-olgUJs"},
+rodilla:{t:"Impacto.",h:"Evita carga.",e:["Sentadilla"],v:"https://www.youtube.com/embed/2pLT-olgUJs"},
+pantorrilla:{t:"Sobrecarga.",h:"Estira.",e:["Elevación talón"],v:"https://www.youtube.com/embed/2pLT-olgUJs"},
+tobillo:{t:"Falta movilidad.",h:"Ejercita.",e:["Círculos"],v:"https://www.youtube.com/embed/2pLT-olgUJs"},
+pie:{t:"Calzado.",h:"Descanso.",e:["Movilidad"],v:"https://www.youtube.com/embed/5Z1c7G2bG9E"}
+};
+
+let zonaActual="";
+let dolor=5;
+let puntos=parseInt(localStorage.puntos)||0;
+let historial=JSON.parse(localStorage.historial||"[]");
+
+// DOLOR UI
+function crearDolor(){
+const niveles=[
+{v:10,t:"😄 Sin dolor"},
+{v:7,t:"🙂 Mejor"},
+{v:5,t:"😐 Igual"},
+{v:2,t:"😣 Peor"}
+];
+
+dolorBox.innerHTML="";
+
+niveles.forEach(n=>{
+let d=document.createElement("div");
+d.className="dolorBtn";
+d.innerText=n.t;
+
+d.onclick=()=>{
+document.querySelectorAll(".dolorBtn").forEach(b=>b.classList.remove("active"));
+d.classList.add("active");
+dolor=n.v;
+};
+
+dolorBox.appendChild(d);
+});
+}
+
+// ZONA
+function selectZona(z){
+zonaActual=z;
+let d=data[z];
+
+zonaTitulo.innerText="Zona: "+z;
+
+infoZona.innerHTML=`
+<div class="card">🧠 <b>¿Por qué duele?</b><br>${d.t}</div>
+<div class="card">💡 <b>Qué hacer</b><br>${d.h}</div>
+<div class="card">🏋️ <b>Ejercicios</b><br>${d.e.join("<br>")}</div>
+<div class="card">🎥 <b>Video</b><br><iframe src="${d.v}"></iframe></div>
+`;
+
+crearDolor();
+mostrar("ia");
+}
+
+// IA
+function analizar(){
+
+let mensaje="";
+if(dolor>=9) mensaje="Recuperación completa";
+else if(dolor>=7) mensaje="Mejoría";
+else if(dolor>=5) mensaje="Sin cambios";
+else mensaje="Empeoró";
+
+resultado.innerHTML=`<div class="card">${mensaje}</div>`;
+
+// puntos solo si mejora
+if(dolor>=7){
+puntos+=10;
+localStorage.puntos=puntos;
+}
+
+historial.push({zona:zonaActual,estado:dolor});
+localStorage.historial=JSON.stringify(historial);
+
+actualizar();
+cargarHistorial();
+}
+
+// HISTORIAL
+function cargarHistorial(){
+let h="";
+historial.forEach(x=>{
+h+=`<div class="card">${x.zona} - ${x.estado}</div>`;
+});
+lista.innerHTML=h;
+}
+
+// PROGRESO
+function actualizar(){
+let nivel=Math.floor(puntos/100)+1;
+document.getElementById("puntos").innerText=puntos;
+document.getElementById("nivel").innerText=nivel;
+document.getElementById("progreso").style.width=(puntos%100)+"%";
+}
+
+// NAV
+function mostrar(id){
+document.querySelectorAll(".pantalla").forEach(p=>p.classList.remove("activa"));
+document.getElementById(id).classList.add("activa");
+}
+
+function volver(){mostrar("menu");}
+
+actualizar();
+cargarHistorial();
+
+</script>
+
+</body>
+</html>
